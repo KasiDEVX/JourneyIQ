@@ -2,20 +2,17 @@ import React, { useState, useEffect } from 'react';
 import {
   ArrowUpDown,
   Search,
-  Globe,
   Share2,
   Mail,
   Video,
   Send,
   MessageSquare,
+  Globe,
   Radio,
-  Layers,
-  ExternalLink,
 } from 'lucide-react';
 import { ChannelAnalytics } from '@/types/analytics';
 import { getChannels } from '@/services/api';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/Badge';
 import { formatINR } from '@/utils/currency';
 
 interface ChannelPerformanceProps {
@@ -48,7 +45,6 @@ export const ChannelPerformance: React.FC<ChannelPerformanceProps> = ({
     }
   };
 
-  // Synchronize state whenever parent passes or updates initialData
   useEffect(() => {
     if (initialData !== undefined) {
       setData(initialData);
@@ -81,163 +77,141 @@ export const ChannelPerformance: React.FC<ChannelPerformanceProps> = ({
 
   const getChannelIcon = (channel: string) => {
     const ch = channel.toLowerCase();
-    if (ch.includes('google search') || ch.includes('organic search')) return <Search className="w-4 h-4 text-blue-500" />;
-    if (ch.includes('instagram')) return <Share2 className="w-4 h-4 text-pink-500" />;
-    if (ch.includes('facebook')) return <Share2 className="w-4 h-4 text-indigo-500" />;
-    if (ch.includes('youtube')) return <Video className="w-4 h-4 text-red-500" />;
-    if (ch.includes('email')) return <Mail className="w-4 h-4 text-amber-500" />;
-    if (ch.includes('sms')) return <MessageSquare className="w-4 h-4 text-emerald-500" />;
-    if (ch.includes('direct')) return <Globe className="w-4 h-4 text-gray-500" />;
-    if (ch.includes('referral')) return <Send className="w-4 h-4 text-purple-500" />;
-    return <Radio className="w-4 h-4 text-coral-500" />;
+    const cls = 'w-4 h-4 text-[#737373] shrink-0';
+    if (ch.includes('google search') || ch.includes('organic search')) return <Search className={cls} strokeWidth={1.5} />;
+    if (ch.includes('instagram') || ch.includes('facebook')) return <Share2 className={cls} strokeWidth={1.5} />;
+    if (ch.includes('youtube')) return <Video className={cls} strokeWidth={1.5} />;
+    if (ch.includes('email')) return <Mail className={cls} strokeWidth={1.5} />;
+    if (ch.includes('sms')) return <MessageSquare className={cls} strokeWidth={1.5} />;
+    if (ch.includes('direct')) return <Globe className={cls} strokeWidth={1.5} />;
+    if (ch.includes('referral')) return <Send className={cls} strokeWidth={1.5} />;
+    return <Radio className={cls} strokeWidth={1.5} />;
   };
 
-  const maxRevenue = Math.max(...data.map((c) => c.revenue), 1);
-
   return (
-    <div className="card-soft p-6 md:p-8 space-y-5">
+    <section className="card-soft p-6 space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-4">
+      <div className="flex items-baseline justify-between gap-2 border-b border-[#171717]/[0.08] pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg md:text-xl font-bold font-display tracking-tight text-graphite-950">
-              Channel Performance
-            </h2>
-            <Badge variant="neutral" size="sm">{data.length} Channels</Badge>
-          </div>
-          <p className="text-xs md:text-sm text-gray-500">
-            Holistic cross-channel metrics derived from real customer journeys.
+          <h2 className="text-base font-medium text-[#171717]">
+            Channel performance
+          </h2>
+          <p className="text-[13px] text-[#737373] mt-0.5">
+            Cross-channel acquisition, conversion, and revenue metrics
           </p>
         </div>
+        <span className="text-xs font-mono tabular-nums text-[#737373] shrink-0">
+          {data.length} channels
+        </span>
       </div>
 
       {/* Table Content */}
       {isLoading && data.length === 0 ? (
-        <div className="space-y-3 pt-2">
+        <div className="space-y-2 pt-1">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full rounded-xl" />
+            <Skeleton key={i} className="h-10 w-full rounded-lg" />
           ))}
         </div>
       ) : error ? (
-        <div className="p-6 text-center text-xs text-red-500 bg-red-50 rounded-2xl border border-red-200">
+        <div className="p-6 text-center text-[13px] text-[#dc2626] bg-[#dc2626]/5 rounded-lg border border-[#dc2626]/20">
           {error}
         </div>
       ) : data.length === 0 ? (
-        <div className="p-8 text-center text-sm text-gray-500 bg-gray-50 rounded-2xl border border-gray-100">
-          No channel metrics recorded yet.
+        <div className="p-8 text-center text-[13px] text-[#737373]">
+          No channel metrics recorded yet
         </div>
       ) : (
-        <div className="overflow-x-auto -mx-6 md:-mx-8 px-6 md:px-8">
-          <table className="w-full text-left border-collapse min-w-[640px]">
+        <div className="overflow-x-auto -mx-6 px-6">
+          <table className="w-full text-left border-collapse min-w-[600px]">
             <thead>
-              <tr className="border-b border-gray-200/80 text-[11px] font-bold uppercase tracking-wider text-gray-400 font-mono select-none">
-                <th className="py-3 px-3">Channel</th>
+              <tr className="border-b border-[#171717]/[0.08] text-xs font-medium text-[#737373] select-none">
+                <th className="py-2.5 pr-3">Channel</th>
                 <th
-                  className="py-3 px-3 cursor-pointer hover:text-graphite-900"
+                  className="py-2.5 px-3 text-right cursor-pointer hover:text-[#171717] transition-colors"
                   onClick={() => handleSort('customers')}
                 >
-                  <span className="flex items-center gap-1">
-                    Customers <ArrowUpDown className="w-3 h-3" />
+                  <span className="inline-flex items-center justify-end gap-1">
+                    Customers <ArrowUpDown className="w-3 h-3" strokeWidth={1.5} />
                   </span>
                 </th>
                 <th
-                  className="py-3 px-3 cursor-pointer hover:text-graphite-900"
+                  className="py-2.5 px-3 text-right cursor-pointer hover:text-[#171717] transition-colors"
                   onClick={() => handleSort('sessions')}
                 >
-                  <span className="flex items-center gap-1">
-                    Sessions <ArrowUpDown className="w-3 h-3" />
+                  <span className="inline-flex items-center justify-end gap-1">
+                    Sessions <ArrowUpDown className="w-3 h-3" strokeWidth={1.5} />
                   </span>
                 </th>
                 <th
-                  className="py-3 px-3 cursor-pointer hover:text-graphite-900"
+                  className="py-2.5 px-3 text-right cursor-pointer hover:text-[#171717] transition-colors"
                   onClick={() => handleSort('conversions')}
                 >
-                  <span className="flex items-center gap-1">
-                    Conversions <ArrowUpDown className="w-3 h-3" />
+                  <span className="inline-flex items-center justify-end gap-1">
+                    Conversions <ArrowUpDown className="w-3 h-3" strokeWidth={1.5} />
                   </span>
                 </th>
                 <th
-                  className="py-3 px-3 cursor-pointer hover:text-graphite-900"
+                  className="py-2.5 px-3 text-right cursor-pointer hover:text-[#171717] transition-colors"
                   onClick={() => handleSort('conversion_rate')}
                 >
-                  <span className="flex items-center gap-1">
-                    Conv Rate <ArrowUpDown className="w-3 h-3" />
+                  <span className="inline-flex items-center justify-end gap-1">
+                    Conv. rate <ArrowUpDown className="w-3 h-3" strokeWidth={1.5} />
                   </span>
                 </th>
                 <th
-                  className="py-3 px-3 text-right cursor-pointer hover:text-graphite-900"
+                  className="py-2.5 pl-3 text-right cursor-pointer hover:text-[#171717] transition-colors"
                   onClick={() => handleSort('revenue')}
                 >
-                  <span className="flex items-center justify-end gap-1">
-                    Revenue <ArrowUpDown className="w-3 h-3" />
+                  <span className="inline-flex items-center justify-end gap-1">
+                    Revenue <ArrowUpDown className="w-3 h-3" strokeWidth={1.5} />
                   </span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100/90 text-xs">
+            <tbody className="divide-y divide-[#171717]/[0.06] text-[13px]">
               {sortedData.map((item) => {
                 const convRatePct = (item.conversion_rate * 100).toFixed(1);
-                const revenueShare = (item.revenue / maxRevenue) * 100;
 
                 return (
                   <tr
                     key={item.channel}
-                    className="hover:bg-ivory-50/80 transition-colors group"
+                    className="hover:bg-[#fafafa] transition-colors duration-150"
                   >
-                    {/* Channel name & icon */}
-                    <td className="py-3.5 px-3">
+                    <td className="py-3 pr-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl bg-white border border-gray-200 flex items-center justify-center shadow-2xs shrink-0 group-hover:scale-105 transition-transform">
-                          {getChannelIcon(item.channel)}
-                        </div>
-                        <span className="font-semibold text-graphite-900">
+                        {getChannelIcon(item.channel)}
+                        <span className="font-medium text-[#171717]">
                           {item.channel}
                         </span>
                       </div>
                     </td>
 
-                    {/* Customers */}
-                    <td className="py-3.5 px-3 font-mono text-graphite-700 font-medium">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#525252]">
                       {item.customers.toLocaleString()}
                     </td>
 
-                    {/* Sessions */}
-                    <td className="py-3.5 px-3 font-mono text-gray-500">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums text-[#737373]">
                       {item.sessions.toLocaleString()}
                     </td>
 
-                    {/* Conversions */}
-                    <td className="py-3.5 px-3 font-mono font-semibold text-graphite-900">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums font-medium text-[#171717]">
                       {item.conversions}
                     </td>
 
-                    {/* Conversion Rate */}
-                    <td className="py-3.5 px-3">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold font-mono ${
+                        className={
                           item.conversions > 0
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-gray-100 text-gray-500 border border-gray-200'
-                        }`}
+                            ? 'text-[#15803d] font-medium'
+                            : 'text-[#737373]'
+                        }
                       >
                         {convRatePct}%
                       </span>
                     </td>
 
-                    {/* Revenue + visual progress */}
-                    <td className="py-3.5 px-3 text-right">
-                      <div className="flex flex-col items-end gap-1">
-                        <span className="font-mono font-bold text-graphite-950 text-sm">
-                          {formatINR(item.revenue)}
-                        </span>
-                        {/* Mini bar for quick visual comparative ratio */}
-                        <div className="w-24 bg-gray-100 h-1.5 rounded-full overflow-hidden">
-                          <div
-                            className="bg-coral-500 h-full rounded-full"
-                            style={{ width: `${Math.max(4, revenueShare)}%` }}
-                          />
-                        </div>
-                      </div>
+                    <td className="py-3 pl-3 text-right font-mono tabular-nums font-medium text-[#171717]">
+                      {formatINR(item.revenue)}
                     </td>
                   </tr>
                 );
@@ -246,6 +220,6 @@ export const ChannelPerformance: React.FC<ChannelPerformanceProps> = ({
           </table>
         </div>
       )}
-    </div>
+    </section>
   );
 };

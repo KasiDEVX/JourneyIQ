@@ -29,24 +29,21 @@ export const DashboardLayout: React.FC = () => {
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await verifyHealth();
-    // Dispatch custom refresh event for child page views to reload their data
     window.dispatchEvent(new CustomEvent('journeyiq:refresh'));
     setTimeout(() => {
       setIsRefreshing(false);
       setLastUpdated(new Date());
-    }, 600);
+    }, 500);
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] flex text-graphite-900 font-sans">
-      {/* Sidebar */}
+    <div className="min-h-screen bg-[#fafafa] flex text-[#171717] font-sans">
       <Sidebar
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         apiOnline={apiOnline}
       />
 
-      {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         <Header
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
@@ -56,7 +53,7 @@ export const DashboardLayout: React.FC = () => {
           lastUpdated={lastUpdated}
         />
 
-        <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto space-y-8">
+        <main className="flex-1 p-6 md:p-8 max-w-[1440px] w-full mx-auto space-y-6">
           <ErrorBoundary>
             <Outlet />
           </ErrorBoundary>

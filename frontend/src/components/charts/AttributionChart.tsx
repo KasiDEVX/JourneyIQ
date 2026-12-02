@@ -5,6 +5,7 @@ import {
   Bar,
   XAxis,
   YAxis,
+  CartesianGrid,
   Tooltip,
   Cell,
 } from 'recharts';
@@ -17,20 +18,46 @@ interface AttributionChartProps {
   totalRevenue: number;
 }
 
+const formatCompactINR = (val: number) => {
+  if (val >= 100000) return `₹${(val / 100000).toFixed(1)}L`;
+  if (val >= 1000) return `₹${(val / 1000).toFixed(0)}k`;
+  return `₹${val}`;
+};
+
+const CustomTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    const item = payload[0].payload;
+    return (
+      <div className="bg-[#0f0f10] text-[#ededed] px-3 py-2 rounded-lg shadow-float border border-[#ededed]/10 text-xs space-y-1">
+        <p className="font-medium text-[#ededed]">{item.name}</p>
+        <div className="flex items-center justify-between gap-4 text-[#a1a1a6]">
+          <span>Attributed revenue</span>
+          <span className="font-mono tabular-nums font-medium text-[#ededed]">
+            {formatINR(item.revenue)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-4 text-[#a1a1a6]">
+          <span>Credit share</span>
+          <span className="font-mono tabular-nums text-[#e54d1e]">{item.credit}%</span>
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
 export const AttributionChart: React.FC<AttributionChartProps> = ({
   channels,
   mode,
-  totalRevenue,
 }) => {
   if (!channels || channels.length === 0) {
     return (
-      <div className="h-72 flex items-center justify-center text-sm text-gray-400">
-        No channel attribution data available.
+      <div className="h-72 flex items-center justify-center text-[13px] text-[#737373]">
+        No channel attribution data available
       </div>
     );
   }
 
-  // Format data for chart
   const data = channels.map((c) => ({
     name: c.channel,
     value: mode === 'revenue' ? c.attributed_revenue : Number((c.credit * 100).toFixed(1)),
@@ -38,64 +65,52 @@ export const AttributionChart: React.FC<AttributionChartProps> = ({
     credit: (c.credit * 100).toFixed(1),
   }));
 
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      const item = payload[0].payload;
-      return (
-        <div className="bg-graphite-950 text-white px-3.5 py-2.5 rounded-xl shadow-xl border border-graphite-800 text-xs space-y-1">
-          <p className="font-semibold text-ivory-100">{item.name}</p>
-          <div className="flex items-center justify-between gap-4 text-gray-300">
-            <span>Attributed Rev:</span>
-            <span className="font-mono font-bold text-coral-400">
-              {formatINR(item.revenue)}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-4 text-gray-400">
-            <span>Credit Share:</span>
-            <span className="font-mono text-emerald-400">{item.credit}%</span>
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
-
   return (
-    <div className="w-full h-80 pt-2">
+    <div className="w-full h-80">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           layout="vertical"
           data={data}
-          margin={{ top: 5, right: 30, left: 100, bottom: 5 }}
+          margin={{ top: 8, right: 24, left: 16, bottom: 4 }}
         >
+          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e4e4e7" />
           <XAxis
             type="number"
-            tickFormatter={(val) => (mode === 'revenue' ? `₹${val}` : `${val}%`)}
-            stroke="#94A3B8"
+            tickFormatter={(val) => (mode === 'revenue' ? formatCompactINR(val) : `${val}%`)}
+            stroke="#737373"
             fontSize={11}
+            fontFamily="JetBrains Mono, monospace"
             tickLine={false}
-            axisLine={{ stroke: '#E2E8F0' }}
+            axisLine={{ stroke: '#e4e4e7' }}
           />
           <YAxis
             type="category"
             dataKey="name"
-            stroke="#475569"
+            stroke="#525252"
             fontSize={12}
             fontWeight={500}
             tickLine={false}
-            axisLine={{ stroke: '#E2E8F0' }}
-            width={95}
+            axisLine={false}
+            width={110}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0,0,0,0.02)' }} />
+          <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(23, 23, 23, 0.03)' }} />
           <Bar
             dataKey="value"
-            radius={[0, 8, 8, 0]}
+            radius={[0, 4, 4, 0]}
             barSize={18}
           >
             {data.map((_, index) => (
               <Cell
                 key={`cell-${index}`}
-                fill={index === 0 ? '#FF5722' : index === 1 ? '#FF7D5D' : '#334155'}
+                fill={
+                  index === 0
+                    ? '#e54d1e'
+                    : index === 1
+                    ? '#3f3f46'
+                    : index === 2
+                    ? '#52525b'
+                    : '#71717a'
+                }
               />
             ))}
           </Bar>

@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, GitFork, ShoppingBag, DollarSign, Users, Clock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { JourneyPattern } from '@/types/analytics';
 import { getJourneyPatterns } from '@/services/api';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/Badge';
 import { formatINR } from '@/utils/currency';
 
 interface JourneyPatternsProps {
@@ -15,7 +14,6 @@ interface JourneyPatternsProps {
 export const JourneyPatterns: React.FC<JourneyPatternsProps> = ({
   initialData,
   limit = 10,
-  showControls = true,
 }) => {
   const [data, setData] = useState<JourneyPattern[]>(initialData || []);
   const [loading, setLoading] = useState(initialData ? false : true);
@@ -46,84 +44,63 @@ export const JourneyPatterns: React.FC<JourneyPatternsProps> = ({
     return () => window.removeEventListener('journeyiq:refresh', onRefresh);
   }, []);
 
-  const getChannelColor = (ch: string) => {
-    const lower = ch.toLowerCase();
-    if (lower.includes('google search') || lower.includes('organic search')) return 'bg-blue-50 text-blue-700 border-blue-200';
-    if (lower.includes('instagram')) return 'bg-pink-50 text-pink-700 border-pink-200';
-    if (lower.includes('facebook')) return 'bg-indigo-50 text-indigo-700 border-indigo-200';
-    if (lower.includes('email')) return 'bg-amber-50 text-amber-800 border-amber-200';
-    if (lower.includes('youtube')) return 'bg-red-50 text-red-700 border-red-200';
-    if (lower.includes('sms')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    return 'bg-gray-100 text-graphite-800 border-gray-200';
-  };
-
   return (
-    <div className="card-soft p-6 md:p-8 space-y-5">
+    <section className="card-soft p-6 space-y-4">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg md:text-xl font-bold font-display tracking-tight text-graphite-950">
-              Top Customer Journeys
-            </h2>
-            <Badge variant="coral" size="sm">Path Intelligence</Badge>
-          </div>
-          <p className="text-xs md:text-sm text-gray-500">
-            Most frequent multi-touch sequences from acquisition to checkout.
-          </p>
-        </div>
+      <div className="border-b border-[#171717]/[0.08] pb-4">
+        <h2 className="text-base font-medium text-[#171717]">
+          Top customer journeys
+        </h2>
+        <p className="text-[13px] text-[#737373] mt-0.5">
+          Most frequent multi-touch sequences from acquisition to checkout
+        </p>
       </div>
 
       {/* List of Patterns */}
       {loading ? (
-        <div className="space-y-3 pt-2">
+        <div className="space-y-2 pt-1">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-20 w-full rounded-2xl" />
+            <Skeleton key={i} className="h-16 w-full rounded-lg" />
           ))}
         </div>
       ) : error ? (
-        <div className="p-6 text-center text-xs text-red-500 bg-red-50 rounded-2xl border border-red-200">
+        <div className="p-6 text-center text-[13px] text-[#dc2626] bg-[#dc2626]/5 rounded-lg border border-[#dc2626]/20">
           {error}
         </div>
       ) : data.length === 0 ? (
-        <div className="p-8 text-center text-xs text-gray-400">
-          No customer journeys recorded yet.
+        <div className="p-8 text-center text-[13px] text-[#737373]">
+          No customer journeys recorded yet
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-[#171717]/[0.06]">
           {data.map((pattern, idx) => {
             const convPct = (pattern.conversion_rate * 100).toFixed(1);
             return (
               <div
                 key={idx}
-                className="p-4 rounded-2xl bg-white border border-gray-200/90 hover:border-gray-300 hover:shadow-xs transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
-                {/* Left: Sequence of channel pills with arrows */}
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-gray-400 mb-2">
-                    <span>Rank #{idx + 1}</span>
-                    <span className="w-1 h-1 rounded-full bg-gray-300" />
-                    <span>{pattern.average_touchpoints.toFixed(0)} Touchpoints</span>
+                {/* Left: Route sequence */}
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-mono tabular-nums text-[#737373]">
+                    <span>#{idx + 1}</span>
+                    <span className="text-[#d4d4d8]">·</span>
+                    <span>{pattern.average_touchpoints.toFixed(0)} touchpoints</span>
                   </div>
 
-                  {/* Flow Pills */}
                   <div className="flex items-center flex-wrap gap-1.5">
                     {pattern.path.length === 0 ? (
-                      <span className="px-3 py-1 rounded-full text-xs font-mono text-gray-400 bg-gray-100 border border-gray-200">
-                        Direct / No Marketing Touchpoint
+                      <span className="px-2 py-0.5 rounded-md text-xs text-[#737373] bg-[#f4f4f5] border border-[#171717]/[0.08]">
+                        Direct / no marketing touchpoint
                       </span>
                     ) : (
                       pattern.path.map((ch, chIdx) => (
                         <React.Fragment key={chIdx}>
-                          <span
-                            className={`px-3 py-1 rounded-full text-xs font-semibold border shadow-2xs ${getChannelColor(
-                              ch
-                            )}`}
-                          >
+                          <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-[#f4f4f5] text-[#171717] border border-[#171717]/[0.08]">
                             {ch}
                           </span>
                           {chIdx < pattern.path.length - 1 && (
-                            <ArrowRight className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                            <ArrowRight className="w-3.5 h-3.5 text-[#a1a1aa] shrink-0" strokeWidth={1.5} />
                           )}
                         </React.Fragment>
                       ))
@@ -131,42 +108,29 @@ export const JourneyPatterns: React.FC<JourneyPatternsProps> = ({
                   </div>
                 </div>
 
-                {/* Right: Metrics Capsule */}
-                <div className="flex items-center gap-4 pt-3 md:pt-0 border-t md:border-t-0 border-gray-100 shrink-0">
-                  {/* Customers */}
-                  <div className="text-left md:text-right">
-                    <div className="text-[10px] uppercase font-bold text-gray-400 font-mono">
-                      Volume
-                    </div>
-                    <div className="text-xs font-mono font-bold text-graphite-900">
-                      {pattern.customers} <span className="text-gray-400 text-[10px] font-normal">cust</span>
+                {/* Right: Tabular Metrics */}
+                <div className="flex items-center gap-5 shrink-0 font-mono tabular-nums">
+                  <div className="text-left sm:text-right">
+                    <div className="text-[11px] font-sans text-[#737373]">Volume</div>
+                    <div className="text-xs font-medium text-[#171717]">
+                      {pattern.customers}
                     </div>
                   </div>
 
-                  {/* Conversions & Rate */}
-                  <div className="text-left md:text-right">
-                    <div className="text-[10px] uppercase font-bold text-gray-400 font-mono">
-                      Conv Rate
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-bold ${
-                          pattern.conversions > 0
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-gray-100 text-gray-500 border border-gray-200'
-                        }`}
-                      >
-                        {convPct}%
-                      </span>
+                  <div className="text-left sm:text-right">
+                    <div className="text-[11px] font-sans text-[#737373]">Conv. rate</div>
+                    <div
+                      className={`text-xs font-medium ${
+                        pattern.conversions > 0 ? 'text-[#15803d]' : 'text-[#737373]'
+                      }`}
+                    >
+                      {convPct}%
                     </div>
                   </div>
 
-                  {/* Revenue */}
-                  <div className="text-left md:text-right min-w-[80px]">
-                    <div className="text-[10px] uppercase font-bold text-gray-400 font-mono">
-                      Revenue
-                    </div>
-                    <div className="text-sm font-mono font-extrabold text-coral-600">
+                  <div className="text-left sm:text-right min-w-[76px]">
+                    <div className="text-[11px] font-sans text-[#737373]">Revenue</div>
+                    <div className="text-xs font-medium text-[#171717]">
                       {formatINR(pattern.revenue)}
                     </div>
                   </div>
@@ -176,6 +140,6 @@ export const JourneyPatterns: React.FC<JourneyPatternsProps> = ({
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 };

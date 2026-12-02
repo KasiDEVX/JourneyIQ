@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  Menu,
-  RotateCw,
-  Calendar,
-  Sparkles,
-  CheckCircle2,
-  AlertTriangle,
-} from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Menu, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 interface HeaderProps {
@@ -17,86 +11,75 @@ interface HeaderProps {
   lastUpdated: Date | null;
 }
 
+const ROUTE_TITLES: Record<string, string> = {
+  '/dashboard': 'Overview',
+  '/journeys': 'Journeys',
+  '/attribution': 'Attribution',
+  '/channels': 'Channels',
+  '/customers': 'Customers',
+};
+
 export const Header: React.FC<HeaderProps> = ({
   onOpenMobileMenu,
   onRefresh,
   isRefreshing,
   apiOnline,
-  lastUpdated,
 }) => {
+  const location = useLocation();
+  const baseRoute = '/' + (location.pathname.split('/')[1] || 'dashboard');
+  const pageTitle = ROUTE_TITLES[baseRoute] || 'Overview';
+
   return (
-    <header className="sticky top-0 z-30 bg-[#F6F7F9]/85 backdrop-blur-md border-b border-gray-200/80 px-6 py-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {/* Left: Title & Subtitle */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onOpenMobileMenu}
-            className="lg:hidden p-2 rounded-xl text-graphite-700 hover:bg-gray-200/80 transition-colors"
-            aria-label="Open menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-graphite-950">
-                Journey Intelligence
-              </h1>
-              <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-coral-50 text-coral-600 border border-coral-200/60">
-                <Sparkles className="w-3 h-3 text-coral-500" />
-                Live Engine
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-              Understand how customers move from discovery to conversion.
-            </p>
-          </div>
-        </div>
+    <header className="sticky top-0 z-30 h-14 bg-[#fafafa]/90 backdrop-blur-sm border-b border-[#171717]/[0.08] px-6 md:px-8 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          onClick={onOpenMobileMenu}
+          className="lg:hidden p-1.5 rounded-lg text-[#525252] hover:bg-[#f4f4f5] transition-colors duration-150"
+          aria-label="Open menu"
+        >
+          <Menu className="w-4 h-4" strokeWidth={1.5} />
+        </button>
+        <h1 className="text-lg font-medium text-[#171717] truncate">
+          {pageTitle}
+        </h1>
+      </div>
 
-        {/* Right: Date, Refresh & Status */}
-        <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-auto">
-          {/* Cohort/Date Indicator Pill */}
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-gray-200 text-xs text-graphite-700 shadow-xs">
-            <Calendar className="w-3.5 h-3.5 text-gray-400" />
-            <span className="font-medium text-graphite-800">All Campaigns</span>
-            <span className="w-1 h-1 rounded-full bg-gray-300" />
-            <span className="text-gray-500 font-mono text-[11px]">500 Customers</span>
-          </div>
+      <div className="flex items-center gap-4 shrink-0">
+        <span className="hidden md:inline-flex items-center gap-2 text-[13px] text-[#737373] tabular-nums">
+          <span>All campaigns</span>
+          <span className="text-[#d4d4d8]">·</span>
+          <span className="font-mono text-xs text-[#525252]">500 customers</span>
+        </span>
 
-          {/* Refresh Action */}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            icon={
-              <RotateCw
-                className={`w-3.5 h-3.5 text-graphite-600 ${isRefreshing ? 'animate-spin' : ''}`}
-              />
-            }
-          >
-            <span className="hidden sm:inline">Refresh</span>
-          </Button>
-
-          {/* Connection status badge */}
-          <div
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border shadow-xs ${
+        <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#525252]">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
               apiOnline === true
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                ? 'bg-[#16a34a]'
                 : apiOnline === false
-                ? 'bg-red-50 text-red-700 border-red-200'
-                : 'bg-amber-50 text-amber-700 border-amber-200'
+                ? 'bg-[#dc2626]'
+                : 'bg-[#d97706]'
             }`}
-          >
-            {apiOnline === true ? (
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            ) : (
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-            )}
-            <span className="hidden md:inline">
-              {apiOnline === true ? 'API Connected' : 'API Connecting'}
-            </span>
-          </div>
+          />
+          <span>
+            {apiOnline === true ? 'Connected' : apiOnline === false ? 'Offline' : 'Connecting'}
+          </span>
         </div>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          icon={
+            <RotateCw
+              className={`w-3.5 h-3.5 text-[#525252] ${isRefreshing ? 'animate-spin' : ''}`}
+              strokeWidth={1.5}
+            />
+          }
+        >
+          <span className="hidden sm:inline">Refresh</span>
+        </Button>
       </div>
     </header>
   );

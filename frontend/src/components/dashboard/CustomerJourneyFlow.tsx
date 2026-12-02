@@ -1,12 +1,3 @@
-// src/components/dashboard/CustomerJourneyFlow.tsx
-//
-// Stage 7 — Interactive Customer Journey Flow Viewer.
-// Displays the multi-touch channel network with:
-// 1. Executive Key Takeaways Bar (instant at-a-glance insight)
-// 2. Stage-based Interactive Flow Map (SVG)
-// 3. Tabular Data Breakdown View (precise acquisition, handoff, and conversion figures)
-// 4. Compact preview mode for Dashboard linking to /journeys
-
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -17,7 +8,6 @@ import {
   Repeat,
   Trophy,
   ArrowRight,
-  Filter,
 } from 'lucide-react';
 import { JourneyFlowResponse, ConversionFilter } from '@/types/analytics';
 import { getJourneyFlow } from '@/services/api';
@@ -25,7 +15,6 @@ import { JourneyFlowGraph } from '@/components/journey-flow/JourneyFlowGraph';
 import { JourneyFlowControls } from '@/components/journey-flow/JourneyFlowControls';
 import { JourneyFlowBreakdown } from '@/components/journey-flow/JourneyFlowBreakdown';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 
 const GRAPH_WIDTH = 960;
@@ -59,11 +48,9 @@ export const CustomerJourneyFlow: React.FC<Props> = ({ compact = false }) => {
     fetchFlow();
   }, [fetchFlow]);
 
-  // Derived executive takeaways for instant understanding
   const insights = useMemo(() => {
     if (!data || data.links.length === 0) return null;
 
-    // Top entry channel
     const entryLinks = data.links
       .filter((l) => l.source === '__START__')
       .sort((a, b) => b.value - a.value);
@@ -73,13 +60,11 @@ export const CustomerJourneyFlow: React.FC<Props> = ({ compact = false }) => {
         ? ((topEntry.value / data.total_journeys) * 100).toFixed(0)
         : null;
 
-    // Top cross-channel bridge
     const bridgeLinks = data.links
       .filter((l) => l.source !== '__START__' && l.target !== '__CONVERSION__')
       .sort((a, b) => b.value - a.value);
     const topBridge = bridgeLinks[0];
 
-    // Top conversion closer
     const convLinks = data.links
       .filter((l) => l.target === '__CONVERSION__')
       .sort((a, b) => b.value - a.value);
@@ -105,53 +90,51 @@ export const CustomerJourneyFlow: React.FC<Props> = ({ compact = false }) => {
   }, [data]);
 
   return (
-    <section className="card-soft p-5 md:p-7 space-y-5" aria-labelledby="journey-flow-heading">
+    <section className="card-soft p-6 space-y-5" aria-labelledby="journey-flow-heading">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-gray-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#171717]/[0.08]">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h2
-              id="journey-flow-heading"
-              className="text-lg md:text-xl font-bold font-display tracking-tight text-graphite-950"
-            >
-              {compact ? 'Customer Progression Network' : 'Interactive Journey Flow'}
-            </h2>
-            <Badge variant="coral">{compact ? 'Flow Preview' : 'Visual Progression'}</Badge>
-          </div>
-          <p className="text-xs md:text-sm text-gray-500">
+          <h2
+            id="journey-flow-heading"
+            className="text-base font-medium text-[#171717]"
+          >
+            {compact ? 'Customer progression network' : 'Interactive journey flow'}
+          </h2>
+          <p className="text-[13px] text-[#737373] mt-0.5">
             {compact
-              ? 'Multi-touch channel paths reconstructed across customer trajectories.'
-              : 'How prospects transition between discovery channels, intermediate touchpoints, and conversion.'}
+              ? 'Multi-touch channel paths reconstructed across customer trajectories'
+              : 'How prospects transition between discovery channels, intermediate touchpoints, and conversion'}
           </p>
         </div>
 
         {compact ? (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             {data && !loading && (
-              <span className="hidden sm:inline-block text-xs font-mono text-gray-500">
-                <strong className="text-graphite-950">{data.total_journeys}</strong> journeys ·{' '}
-                <strong className="text-emerald-700">{data.converted_journeys}</strong> conversions
+              <span className="hidden sm:inline-block text-xs font-mono tabular-nums text-[#737373]">
+                <span className="font-medium text-[#171717]">{data.total_journeys}</span> journeys
+                <span className="mx-1.5 text-[#d4d4d8]">·</span>
+                <span className="font-medium text-[#15803d]">{data.converted_journeys}</span> conversions
               </span>
             )}
             <Link
               to="/journeys"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-graphite-950 hover:bg-graphite-800 text-white text-xs font-semibold shadow-xs transition-all shrink-0"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#171717] hover:bg-[#2a2a2c] text-white text-xs font-medium transition-colors duration-150 shrink-0"
               aria-label="View full interactive journey network on Journeys page"
             >
-              <span>Explore Full Network</span>
-              <ArrowRight className="w-3.5 h-3.5 text-coral-400" />
+              <span>Explore network</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </Link>
           </div>
         ) : (
-          /* Live metric summary pill */
           data && !loading && (
-            <div className="flex items-center gap-3 text-xs font-mono self-start sm:self-auto">
-              <div className="px-3 py-1.5 rounded-xl bg-ivory-100/90 border border-gray-200 text-graphite-700">
-                <span className="font-bold text-graphite-950">{data.nodes.length}</span> Channels
-              </div>
-              <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">
-                {data.converted_journeys} Converted ({insights?.convRate}%)
-              </div>
+            <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-[#737373] self-start sm:self-auto">
+              <span>
+                <span className="font-medium text-[#171717]">{data.nodes.length}</span> channels
+              </span>
+              <span className="text-[#d4d4d8]">·</span>
+              <span className="text-[#15803d] font-medium">
+                {data.converted_journeys} converted ({insights?.convRate}%)
+              </span>
             </div>
           )
         )}
@@ -159,36 +142,30 @@ export const CustomerJourneyFlow: React.FC<Props> = ({ compact = false }) => {
 
       {/* Filter and Mode Controls */}
       {compact ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-1.5 bg-ivory-100/70 border border-gray-200/80 rounded-2xl">
-          <div className="flex items-center gap-2 px-1">
-            <Filter className="w-3.5 h-3.5 text-gray-400 shrink-0 ml-1" aria-hidden="true" />
-            <span className="text-[11px] font-bold text-gray-500 uppercase font-mono tracking-wider">
-              Filter:
-            </span>
-            <div className="flex items-center gap-1 p-0.5 bg-white/70 rounded-xl border border-gray-200/70 text-xs">
-              {(['all', 'converted', 'non_converted'] as const).map((opt) => (
-                <button
-                  key={opt}
-                  onClick={() => setConversion(opt)}
-                  disabled={loading}
-                  aria-pressed={conversion === opt}
-                  className={`px-3 py-1 rounded-lg font-medium text-[11px] transition-all ${
-                    conversion === opt
-                      ? 'bg-graphite-950 text-white shadow-xs font-semibold'
-                      : 'text-gray-600 hover:text-graphite-950'
-                  }`}
-                >
-                  {opt === 'all' ? 'All' : opt === 'converted' ? 'Converted' : 'Non-Converted'}
-                </button>
-              ))}
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center p-1 bg-[#f4f4f5] rounded-lg border border-[#171717]/[0.08]">
+            {(['all', 'converted', 'non_converted'] as const).map((opt) => (
+              <button
+                key={opt}
+                onClick={() => setConversion(opt)}
+                disabled={loading}
+                aria-pressed={conversion === opt}
+                className={`h-7 px-3 rounded-md font-medium text-xs transition-colors duration-150 ${
+                  conversion === opt
+                    ? 'bg-white text-[#171717] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'
+                    : 'text-[#737373] hover:text-[#171717]'
+                }`}
+              >
+                {opt === 'all' ? 'All' : opt === 'converted' ? 'Converted' : 'Non-converted'}
+              </button>
+            ))}
           </div>
           <Link
             to="/journeys"
-            className="text-xs font-medium text-coral-600 hover:text-coral-700 px-2 py-1 flex items-center gap-1"
+            className="text-xs font-medium text-[#525252] hover:text-[#171717] flex items-center gap-1 transition-colors duration-150"
           >
-            <span>Advanced Controls</span>
-            <ArrowRight className="w-3 h-3" />
+            <span>Advanced controls</span>
+            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           </Link>
         </div>
       ) : (
@@ -209,65 +186,50 @@ export const CustomerJourneyFlow: React.FC<Props> = ({ compact = false }) => {
       {/* Executive Key Takeaways Strip (Full mode only) */}
       {!compact && !loading && insights && (
         <div
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-gradient-to-r from-coral-50/50 via-ivory-50 to-emerald-50/50 rounded-2xl border border-gray-200/80 text-xs"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-3"
           role="region"
           aria-label="Key flow insights"
         >
-          {/* Takeaway 1: Top Entry */}
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white/70 border border-gray-100 shadow-2xs">
-            <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <TrendingUp className="w-4 h-4" aria-hidden="true" />
-            </div>
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-[#fafafa] border border-[#171717]/[0.08]">
+            <TrendingUp className="w-4 h-4 text-[#737373] shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <div className="min-w-0">
-              <div className="text-[10px] uppercase font-bold text-gray-400 font-mono">
-                Primary Entry Point
-              </div>
-              <div className="font-bold text-graphite-900 truncate">
+              <div className="text-xs text-[#737373]">Primary entry point</div>
+              <div className="text-[13px] font-medium text-[#171717] truncate">
                 {insights.topEntry?.target || 'None'}
                 {insights.topEntryShare && (
-                  <span className="ml-1 text-[11px] font-normal text-blue-600 font-mono">
-                    ({insights.topEntryShare}% starts)
+                  <span className="ml-1.5 text-xs font-normal text-[#737373] font-mono tabular-nums">
+                    ({insights.topEntryShare}%)
                   </span>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Takeaway 2: Top Handoff */}
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white/70 border border-gray-100 shadow-2xs">
-            <div className="w-7 h-7 rounded-lg bg-coral-50 text-coral-600 flex items-center justify-center shrink-0">
-              <Repeat className="w-4 h-4" aria-hidden="true" />
-            </div>
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-[#fafafa] border border-[#171717]/[0.08]">
+            <Repeat className="w-4 h-4 text-[#737373] shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <div className="min-w-0">
-              <div className="text-[10px] uppercase font-bold text-gray-400 font-mono">
-                Strongest Multi-Touch Loop
-              </div>
-              <div className="font-bold text-graphite-900 truncate">
+              <div className="text-xs text-[#737373]">Strongest multi-touch loop</div>
+              <div className="text-[13px] font-medium text-[#171717] truncate">
                 {insights.topBridge ? (
                   <span>
                     {insights.topBridge.source} → {insights.topBridge.target}
                   </span>
                 ) : (
-                  'Direct Single-Touch'
+                  'Direct single-touch'
                 )}
               </div>
             </div>
           </div>
 
-          {/* Takeaway 3: Top Closer */}
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white/70 border border-gray-100 shadow-2xs">
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <Trophy className="w-4 h-4" aria-hidden="true" />
-            </div>
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-[#fafafa] border border-[#171717]/[0.08]">
+            <Trophy className="w-4 h-4 text-[#737373] shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <div className="min-w-0">
-              <div className="text-[10px] uppercase font-bold text-gray-400 font-mono">
-                Top Conversion Closer
-              </div>
-              <div className="font-bold text-graphite-900 truncate">
-                {insights.topCloser?.source || 'In Progress'}
+              <div className="text-xs text-[#737373]">Top conversion closer</div>
+              <div className="text-[13px] font-medium text-[#171717] truncate">
+                {insights.topCloser?.source || 'In progress'}
                 {insights.topCloserShare && (
-                  <span className="ml-1 text-[11px] font-normal text-emerald-600 font-mono">
-                    ({insights.topCloserShare}% of conv.)
+                  <span className="ml-1.5 text-xs font-normal text-[#15803d] font-mono tabular-nums">
+                    ({insights.topCloserShare}%)
                   </span>
                 )}
               </div>
@@ -279,60 +241,59 @@ export const CustomerJourneyFlow: React.FC<Props> = ({ compact = false }) => {
       {/* Main Flow Content */}
       {loading ? (
         <div className="space-y-3" aria-busy="true" aria-label="Loading journey flow">
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-64 w-full rounded-2xl" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-64 w-full rounded-lg" />
         </div>
       ) : error ? (
         <div
-          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-5 bg-amber-50/60 border border-amber-200/80 rounded-2xl"
+          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-[#d97706]/5 border border-[#d97706]/20 rounded-lg"
           role="alert"
         >
-          <div className="flex items-center gap-2.5 text-xs text-amber-900">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 text-xs text-[#92400e]">
+            <AlertCircle className="w-4 h-4 text-[#d97706] shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span>{error}</span>
           </div>
           <Button
             variant="secondary"
             size="sm"
             onClick={fetchFlow}
-            icon={<RefreshCw className="w-3 h-3" aria-hidden="true" />}
+            icon={<RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />}
           >
             Retry
           </Button>
         </div>
       ) : !data || data.nodes.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
-          <Activity className="w-8 h-8 text-gray-300" aria-hidden="true" />
-          <p className="text-sm text-gray-400 font-mono">No journeys match the selected filter criteria.</p>
+        <div className="flex flex-col items-center justify-center py-12 text-center gap-2">
+          <Activity className="w-5 h-5 text-[#a1a1aa]" strokeWidth={1.5} aria-hidden="true" />
+          <p className="text-[13px] text-[#737373]">No journeys match the selected filter criteria</p>
         </div>
       ) : viewMode === 'graph' ? (
         <div className="space-y-3">
           <div
-            className="rounded-2xl bg-[#FAF9F5] border border-gray-200/80 p-2 sm:p-4 shadow-xs"
+            className="rounded-lg bg-[#fafafa] border border-[#171717]/[0.08] p-2 sm:p-4"
             role="region"
             aria-label="Interactive customer journey progression network map"
           >
             <JourneyFlowGraph data={data} width={GRAPH_WIDTH} compact={compact} />
           </div>
 
-          {/* Legend */}
           {!compact && (
-            <div className="flex flex-wrap items-center justify-between gap-4 text-[11px] text-gray-500 font-mono px-1">
+            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#737373] px-1">
               <div className="flex items-center gap-4">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-graphite-950 border border-gray-700" />
-                  <span>Entry Node</span>
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#171717]" />
+                  <span>Entry node</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-white border border-gray-300" />
-                  <span>Marketing Channel</span>
+                  <span className="w-2.5 h-2.5 rounded-sm bg-white border border-[#d4d4d8]" />
+                  <span>Marketing channel</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-500" />
-                  <span>Conversion Goal</span>
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#16a34a]/15 border border-[#16a34a]" />
+                  <span>Conversion goal</span>
                 </span>
               </div>
-              <span className="text-[10px] text-gray-400">
+              <span className="text-xs text-[#737373]">
                 Ribbon thickness indicates journey volume · Hover channels or ribbons to inspect paths
               </span>
             </div>

@@ -38,16 +38,15 @@ export const Dashboard: React.FC = () => {
   }, []);
 
   return (
-    <div className="space-y-8">
-      {/* Backend Status Notice when database is offline */}
+    <div className="space-y-6">
       {error && !overview && (
-        <div className="card-soft p-4 border-l-4 border-l-amber-500 bg-amber-50/50 border border-amber-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-900">
+        <div className="card-soft p-4 bg-[#d97706]/5 border-[#d97706]/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#92400e]">
           <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-[#d97706] shrink-0" strokeWidth={1.5} />
             <div>
-              <span className="font-bold">JourneyIQ System Status:</span>{' '}
+              <span className="font-medium">System status:</span>{' '}
               {error.includes('500') || error.includes('status')
-                ? 'Backend database is offline. The analytics engine will populate live cohort data once PostgreSQL is started.'
+                ? 'Backend database is offline. Live cohort data will populate once the database is started.'
                 : error}
             </div>
           </div>
@@ -55,24 +54,20 @@ export const Dashboard: React.FC = () => {
             variant="secondary"
             size="sm"
             onClick={fetchOverviewData}
-            icon={<RefreshCw className="w-3 h-3" />}
+            icon={<RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />}
           >
             Retry
           </Button>
         </div>
       )}
 
-      {/* KPI Cards Grid */}
       <KPIGrid data={overview} loading={loading && !error} />
 
-      {/* Main Attribution Visual Centerpiece */}
       <AttributionPanel />
 
-      {/* Stage 7: Customer Journey Flow (compact preview linking to /journeys) */}
       <CustomerJourneyFlow compact={true} />
 
-      {/* Two Column Section: Channels & Top Journeys */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         <div className="xl:col-span-7">
           <ChannelPerformance />
         </div>

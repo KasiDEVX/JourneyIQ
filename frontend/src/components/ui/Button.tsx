@@ -15,20 +15,21 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const base = 'inline-flex items-center justify-center font-medium rounded-full transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] select-none';
+  const base =
+    'inline-flex items-center justify-center font-medium rounded-lg transition-[background-color,border-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e54d1e]/40';
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs gap-1.5',
-    md: 'px-4 py-2 text-sm gap-2',
-    lg: 'px-5 py-2.5 text-base gap-2.5',
+    sm: 'h-8 px-3 text-[13px] gap-1.5',
+    md: 'h-9 px-4 text-sm gap-2',
+    lg: 'h-11 px-5 text-sm gap-2',
   }[size];
 
   const variants = {
-    primary: 'bg-graphite-900 hover:bg-graphite-850 text-white shadow-sm hover:shadow',
-    secondary: 'bg-white hover:bg-ivory-100 text-graphite-800 border border-ivory-300 shadow-sm',
-    outline: 'bg-transparent hover:bg-ivory-100 text-graphite-700 border border-gray-300',
-    ghost: 'bg-transparent hover:bg-gray-100 text-graphite-600',
-    coral: 'bg-coral-500 hover:bg-coral-600 text-white shadow-sm shadow-coral-500/20',
+    primary: 'bg-[#171717] hover:bg-[#2a2a2c] text-white',
+    secondary: 'bg-white hover:bg-[#f4f4f5] text-[#171717] border border-[#171717]/[0.1] shadow-[0_1px_2px_rgba(0,0,0,0.04)]',
+    outline: 'bg-transparent hover:bg-[#f4f4f5] text-[#525252] border border-[#171717]/[0.12]',
+    ghost: 'bg-transparent hover:bg-[#f4f4f5] text-[#525252] hover:text-[#171717]',
+    coral: 'bg-[#c73a0f] hover:bg-[#b0320b] text-white',
   }[variant];
 
   return (
